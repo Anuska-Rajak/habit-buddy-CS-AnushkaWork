@@ -1,0 +1,16 @@
+<form class="add-form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="input-row">
+    <input type="text" name="habitName" placeholder="Add a habit (e.g. Drink water)" [ngModel]="name()"
+      (ngModelChange)="onNameChange($event)" [disabled]="submitting()" autocomplete="off" />
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Adding...' : 'Add Habit' }}
+    </button>
+  </div>
+
+  <div class="form-meta">
+    <span class="error-text">{{ errorMessage() }}</span>
+    <span class="char-count" [class.over]="name().trim().length > 40">
+      {{ name().trim().length }}/40
+    </span>
+  </div>
+</form>

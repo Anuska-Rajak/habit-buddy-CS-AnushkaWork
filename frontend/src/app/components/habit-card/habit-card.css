@@ -1,0 +1,83 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.1rem;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.card.done {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.tick-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  border: 2px solid #94a3b8;
+  background: #ffffff;
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.tick-btn.checked {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-name {
+  margin: 0 0 0.25rem;
+  font-size: 1.02rem;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.card.done .habit-name {
+  text-decoration: line-through;
+  color: #475569;
+}
+
+.streak-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.streak-badge.active {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.delete-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}

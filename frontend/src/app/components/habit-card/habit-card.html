@@ -1,0 +1,19 @@
+<div class="card" [class.done]="habit.checked_today">
+  <button type="button" class="tick-btn" [class.checked]="habit.checked_today" (click)="toggle.emit(habit.id)"
+    [attr.aria-label]="habit.checked_today ? 'Undo habit' : 'Mark habit done'">
+    @if (habit.checked_today) {
+    ✓
+    }
+  </button>
+
+  <div class="info">
+    <h3 class="habit-name">{{ habit.name }}</h3>
+    <span class="streak-badge" [class.active]="habit.current_streak > 0">
+      🔥 {{ habit.current_streak }} {{ habit.current_streak === 1 ? 'day' : 'days' }} streak
+    </span>
+  </div>
+
+  <button type="button" class="delete-btn" (click)="remove.emit(habit.id)" aria-label="Delete habit">
+    Delete
+  </button>
+</div>

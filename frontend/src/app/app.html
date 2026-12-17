@@ -1,0 +1,27 @@
+<main class="container">
+  <header class="header">
+    <h1>Habit Buddy</h1>
+    <p>Build small daily habits and track your streak.</p>
+  </header>
+
+  <app-add-habit-form (habitAdded)="onHabitAdded($event)"></app-add-habit-form>
+
+  @if (apiError()) {
+  <div class="status-box error">
+    <span>{{ apiError() }}</span>
+    <button type="button" class="retry-btn" (click)="loadHabits()">Retry</button>
+  </div>
+  }
+
+  @if (loading()) {
+  <div class="status-box">Loading habits...</div>
+  } @else if (habits().length === 0 && !apiError()) {
+  <div class="status-box empty">No habits yet, add your first one.</div>
+  } @else {
+  <section class="habit-list">
+    @for (habit of habits(); track habit.id) {
+    <app-habit-card [habit]="habit" (toggle)="onToggleHabit($event)" (remove)="onDeleteHabit($event)"></app-habit-card>
+    }
+  </section>
+  }
+</main>
