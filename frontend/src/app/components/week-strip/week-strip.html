@@ -1,0 +1,20 @@
+<div class="week-section">
+  <div class="week-header">
+    <span class="week-title">This week</span>
+    <span class="week-count">{{ daysDone }}/7 days</span>
+  </div>
+
+  <div class="week-strip" aria-label="Weekly progress">
+    @for (item of weekDays; track item.date) {
+    <button type="button" class="day-pill" [class.done]="item.done" [class.today]="item.is_today"
+      [disabled]="item.is_future" (click)="dayClick.emit(item.date)" [attr.title]="
+        item.is_future
+          ? item.date + ' - Upcoming'
+          : item.date + (item.done ? ' - Done (click to undo)' : ' - Not done (click to mark)')
+      ">
+      <span class="day-label">{{ item.day }}</span>
+      <span class="day-dot" aria-hidden="true">{{ item.done ? '&#10003;' : '&middot;' }}</span>
+    </button>
+    }
+  </div>
+</div>

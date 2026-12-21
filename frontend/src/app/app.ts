@@ -29,9 +29,11 @@ export class App implements OnInit {
         this.habits.set(data);
         this.loading.set(false);
       },
-      error: () => {
+      error: (err) => {
         this.apiError.set(
-          'Unable to reach the Habit Buddy API. Check that FastAPI is running on port 8000.'
+          err.status === 0
+            ? 'Unable to reach the Habit Buddy API. Check that FastAPI is running on port 8000.'
+            : err.error?.detail || 'Something went wrong while loading your habits. Please try again.'
         );
         this.loading.set(false);
       },
@@ -43,20 +45,29 @@ export class App implements OnInit {
     this.habits.update((list) => [newHabit, ...list]);
   }
 
-  onToggleHabit(habitId: number) {
-    this.habitService.toggleCheck(habitId).subscribe({
+  onToggleHabit(habitId: number, targetDate?: string) {
+    this.habitService.toggleCheck(habitId, targetDate).subscribe({
       next: (res) => {
         this.apiError.set('');
         this.habits.update((list) =>
           list.map((h) =>
             h.id === habitId
-              ? { ...h, checked_today: res.checked, current_streak: res.current_streak }
+              ? {
+                ...h,
+                checked_today: res.checked_today,
+                current_streak: res.current_streak,
+                days_done_this_week: res.days_done_this_week,
+                week_days: res.week_days,
+              }
               : h
           )
         );
       },
-      error: () => {
-        this.apiError.set('Could not update habit status. Please try again.');
+      error: (err) => {
+        this.apiError.set(
+          err.error?.detail ||
+          'Could not update habit status. Please check that the API is running and try again.'
+        );
       },
     });
   }
@@ -68,7 +79,9 @@ export class App implements OnInit {
         this.habits.update((list) => list.filter((h) => h.id !== habitId));
       },
       error: () => {
-        this.apiError.set('Could not delete habit. Please try again.');
+        this.apiError.set(
+          'Could not delete habit. Please check that the API is running and try again.'
+        );
       },
     });
   }

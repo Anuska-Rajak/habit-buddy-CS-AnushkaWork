@@ -1,0 +1,100 @@
+.week-section {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.week-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.week-title {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.week-count {
+  font-weight: 600;
+  color: #475569;
+}
+
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.day-pill {
+  box-sizing: border-box;
+  width: 100%;
+  appearance: none;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.15rem;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1.5px solid transparent;
+  min-width: 0;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.day-pill:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.day-pill.done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+  font-weight: 600;
+}
+
+.day-pill.done:hover:not(:disabled) {
+  border-color: #4ade80;
+}
+
+.day-pill.today {
+  border-color: #3b82f6;
+}
+
+.day-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.day-label {
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+.day-dot {
+  font-size: 0.9rem;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .week-strip {
+    gap: 0.25rem;
+  }
+
+  .day-pill {
+    padding: 0.35rem 0.05rem;
+    border-radius: 6px;
+  }
+
+  .day-label {
+    font-size: 0.62rem;
+  }
+}

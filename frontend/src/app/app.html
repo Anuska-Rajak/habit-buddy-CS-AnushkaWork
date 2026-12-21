@@ -7,20 +7,24 @@
   <app-add-habit-form (habitAdded)="onHabitAdded($event)"></app-add-habit-form>
 
   @if (apiError()) {
-  <div class="status-box error">
+  <div class="status-box error" role="alert">
     <span>{{ apiError() }}</span>
     <button type="button" class="retry-btn" (click)="loadHabits()">Retry</button>
   </div>
   }
 
   @if (loading()) {
-  <div class="status-box">Loading habits...</div>
+  <div class="status-box loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <span>Loading habits...</span>
+  </div>
   } @else if (habits().length === 0 && !apiError()) {
-  <div class="status-box empty">No habits yet, add your first one.</div>
-  } @else {
+  <div class="status-box empty">No habits yet, add your first one</div>
+  } @else if (habits().length > 0) {
   <section class="habit-list">
     @for (habit of habits(); track habit.id) {
-    <app-habit-card [habit]="habit" (toggle)="onToggleHabit($event)" (remove)="onDeleteHabit($event)"></app-habit-card>
+    <app-habit-card [habit]="habit" (toggle)="onToggleHabit($event)"
+      (toggleDate)="onToggleHabit($event.id, $event.date)" (remove)="onDeleteHabit($event)"></app-habit-card>
     }
   </section>
   }

@@ -1,16 +1,33 @@
+import mimetypes
 from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Optional
+
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from database import get_connection, init_db
-from schemas import HabitCreate, HabitResponse, CheckResponse, StatsResponse
+from schemas import (
+    CheckRequest,
+    CheckResponse,
+    HabitCreate,
+    HabitResponse,
+    StatsResponse,
+    WeekDay,
+)
+
+# Ensure JS/CSS MIME types work properly on Windows
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("text/css", ".css")
 
 app = FastAPI(title="Habit Buddy API")
 
-# Allow Angular (localhost:4200) to call this API
+# Allow Angular dev server to call this API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4200"],
+    allow_origins=["http://localhost:4200", "http://127.0.0.1:4200"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -18,6 +35,8 @@ app.add_middleware(
 
 # Create SQLite tables on startup
 init_db()
+
+WEEK_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
 # --- Helper Functions (Streak & Week Logic) ---
@@ -59,6 +78,25 @@ def get_week_completed_dates(completed_dates: set[str]) -> list[str]:
     )
 
 
+def build_week_days(completed_dates: set[str]) -> list[WeekDay]:
+    today = date.today()
+    monday = today - timedelta(days=today.weekday())
+    result = []
+    for i, label in enumerate(WEEK_LABELS):
+        d = monday + timedelta(days=i)
+        d_str = d.isoformat()
+        result.append(
+            WeekDay(
+                day=label,
+                date=d_str,
+                done=d_str in completed_dates,
+                is_today=(d == today),
+                is_future=(d > today),
+            )
+        )
+    return result
+
+
 # --- API Endpoints ---
 
 @app.get("/habits", response_model=list[HabitResponse])
@@ -71,6 +109,7 @@ def list_habits():
     result = []
     for h in habits:
         dates = get_completed_dates(cursor, h["id"])
+        week_dates = get_week_completed_dates(dates)
         result.append(
             HabitResponse(
                 id=h["id"],
@@ -78,6 +117,8 @@ def list_habits():
                 created_at=h["created_at"],
                 checked_today=today_str in dates,
                 current_streak=calculate_streak(dates),
+                days_done_this_week=len(week_dates),
+                week_days=build_week_days(dates),
             )
         )
 
@@ -124,6 +165,8 @@ def create_habit(payload: HabitCreate):
         created_at=created_at,
         checked_today=False,
         current_streak=0,
+        days_done_this_week=0,
+        week_days=build_week_days(set()),
     )
 
 
@@ -150,7 +193,28 @@ def delete_habit(habit_id: int):
 
 
 @app.post("/habits/{habit_id}/check", response_model=CheckResponse)
-def toggle_habit_check(habit_id: int):
+def toggle_habit_check(habit_id: int, payload: Optional[CheckRequest] = None):
+    today = date.today()
+    today_str = today.isoformat()
+
+    if payload and payload.date:
+        try:
+            target_date = date.fromisoformat(payload.date)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid date format. Use YYYY-MM-DD.",
+            )
+        if target_date > today:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot mark a future date as done.",
+            )
+    else:
+        target_date = today
+
+    target_str = target_date.isoformat()
+
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -165,10 +229,9 @@ def toggle_habit_check(habit_id: int):
             detail=f"Habit with id {habit_id} not found.",
         )
 
-    today_str = date.today().isoformat()
     log = cursor.execute(
         "SELECT id FROM habit_logs WHERE habit_id = ? AND completed_date = ?",
-        (habit_id, today_str),
+        (habit_id, target_str),
     ).fetchone()
 
     if log:
@@ -177,20 +240,24 @@ def toggle_habit_check(habit_id: int):
     else:
         cursor.execute(
             "INSERT INTO habit_logs (habit_id, completed_date) VALUES (?, ?)",
-            (habit_id, today_str),
+            (habit_id, target_str),
         )
         checked = True
 
     conn.commit()
     dates = get_completed_dates(cursor, habit_id)
     streak = calculate_streak(dates)
+    week_dates = get_week_completed_dates(dates)
     conn.close()
 
     return CheckResponse(
         habit_id=habit_id,
-        date=today_str,
+        date=target_str,
         checked=checked,
+        checked_today=(today_str in dates),
         current_streak=streak,
+        days_done_this_week=len(week_dates),
+        week_days=build_week_days(dates),
     )
 
 
@@ -219,4 +286,46 @@ def get_habit_stats(habit_id: int):
         current_streak=calculate_streak(dates),
         days_done_this_week=len(week_dates),
         week_dates=week_dates,
+        week_days=build_week_days(dates),
     )
+
+
+# --- Serve Built Angular Frontend (Single Link) ---
+
+BACKEND_DIR = Path(__file__).resolve().parent
+
+
+def get_frontend_dist() -> Optional[Path]:
+    dist_dir = BACKEND_DIR.parent / "frontend" / "dist"
+    if not dist_dir.exists():
+        return None
+    index_file = next(dist_dir.rglob("index.html"), None)
+    return index_file.parent if index_file else None
+
+
+@app.get("/", include_in_schema=False)
+def serve_root():
+    dist = get_frontend_dist()
+    if dist:
+        return FileResponse(dist / "index.html")
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Frontend build not found. Run 'npx.cmd ng build' inside frontend/.",
+    )
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_frontend(full_path: str):
+    dist = get_frontend_dist()
+    if not dist:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Frontend build not found. Run 'npx.cmd ng build' inside frontend/.",
+        )
+
+    base = dist.resolve()
+    candidate = (base / full_path).resolve()
+    if candidate.is_relative_to(base) and candidate.is_file():
+        return FileResponse(candidate)
+
+    return FileResponse(base / "index.html")
