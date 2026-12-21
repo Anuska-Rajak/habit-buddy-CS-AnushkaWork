@@ -7,13 +7,21 @@
   <div class="week-strip" aria-label="Weekly progress">
     @for (item of weekDays; track item.date) {
     <button type="button" class="day-pill" [class.done]="item.done" [class.today]="item.is_today"
-      [disabled]="item.is_future" (click)="dayClick.emit(item.date)" [attr.title]="
+      [class.sparkling]="sparkleDate() === item.date" [disabled]="item.is_future" (click)="onDayClick(item)"
+      [attr.title]="
         item.is_future
           ? item.date + ' - Upcoming'
           : item.date + (item.done ? ' - Done (click to undo)' : ' - Not done (click to mark)')
       ">
       <span class="day-label">{{ item.day }}</span>
       <span class="day-dot" aria-hidden="true">{{ item.done ? '&#10003;' : '&middot;' }}</span>
+
+      @if (sparkleDate() === item.date) {
+      <span class="pill-sp sp1" aria-hidden="true">&#10022;</span>
+      <span class="pill-sp sp2" aria-hidden="true">&#10023;</span>
+      <span class="pill-sp sp3" aria-hidden="true">&#10022;</span>
+      <span class="pill-sp sp4" aria-hidden="true">&#10023;</span>
+      }
     </button>
     }
   </div>

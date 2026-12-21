@@ -1,7 +1,7 @@
 .week-section {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #fce7f3;
 }
 
 .week-header {
@@ -10,18 +10,18 @@
   justify-content: space-between;
   margin-bottom: 0.45rem;
   font-size: 0.75rem;
-  color: #64748b;
+  color: #a66c88;
 }
 
 .week-title {
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .week-count {
-  font-weight: 600;
-  color: #475569;
+  font-weight: 700;
+  color: #be185d;
 }
 
 .week-strip {
@@ -31,6 +31,7 @@
 }
 
 .day-pill {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   appearance: none;
@@ -39,38 +40,109 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0.4rem 0.15rem;
-  border-radius: 8px;
-  background: #f1f5f9;
-  color: #64748b;
-  border: 1.5px solid transparent;
+  padding: 0.42rem 0.15rem;
+  border-radius: 10px;
+  background: #fff7fb;
+  color: #9d5c7c;
+  border: 1.5px solid #fce7f3;
   min-width: 0;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 
 .day-pill:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: #f472b6;
+  transform: translateY(-1px);
 }
 
 .day-pill.done {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #86efac;
-  font-weight: 600;
-}
-
-.day-pill.done:hover:not(:disabled) {
-  border-color: #4ade80;
+  background: linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 100%);
+  color: #831843;
+  border-color: #f472b6;
+  font-weight: 700;
 }
 
 .day-pill.today {
-  border-color: #3b82f6;
+  border-color: #ec4899;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.14);
 }
 
 .day-pill:disabled {
-  opacity: 0.55;
+  opacity: 0.7;
+  border-style: dashed;
+  border-color: #f9a8d4;
+  background: rgba(255, 247, 251, 0.75);
+  color: #b5839d;
   cursor: not-allowed;
+}
+
+.day-pill.sparkling {
+  animation: pillBounce 0.4s ease-out;
+}
+
+@keyframes pillBounce {
+  0% {
+    transform: scale(0.9);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.pill-sp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 5;
+  animation: pillSparkle 0.6s ease-out forwards;
+}
+
+.sp1 {
+  --tx: -16px;
+  --ty: -20px;
+  color: #ec4899;
+}
+
+.sp2 {
+  --tx: 16px;
+  --ty: -18px;
+  color: #f59e0b;
+}
+
+.sp3 {
+  --tx: -14px;
+  --ty: 18px;
+  color: #c084fc;
+}
+
+.sp4 {
+  --tx: 16px;
+  --ty: 18px;
+  color: #f43f5e;
+}
+
+@keyframes pillSparkle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15);
+  }
 }
 
 .day-label {
@@ -90,11 +162,19 @@
   }
 
   .day-pill {
-    padding: 0.35rem 0.05rem;
-    border-radius: 6px;
+    padding: 0.36rem 0.05rem;
+    border-radius: 8px;
   }
 
   .day-label {
     font-size: 0.62rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .day-pill.sparkling,
+  .pill-sp {
+    animation: none !important;
   }
 }

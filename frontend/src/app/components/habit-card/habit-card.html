@@ -1,11 +1,33 @@
-<div class="card" [class.done]="habit.checked_today">
+<div class="card" [class.done]="habit.checked_today" [class.sparkling]="sparkling()">
+  <div class="shimmer-layer" aria-hidden="true"></div>
+
+  @if (habit.checked_today) {
+  <span class="corner-sparkle cs-1" aria-hidden="true">&#10022;</span>
+  <span class="corner-sparkle cs-2" aria-hidden="true">&#10023;</span>
+  }
+
   <div class="card-top">
-    <button type="button" class="tick-btn" [class.checked]="habit.checked_today" (click)="toggle.emit(habit.id)"
-      [attr.aria-label]="habit.checked_today ? 'Undo habit' : 'Mark habit done'">
-      @if (habit.checked_today) {
-      &#10003;
+    <div class="tick-wrap">
+      <button type="button" class="tick-btn" [class.checked]="habit.checked_today" (click)="toggle.emit(habit.id)"
+        [attr.aria-label]="habit.checked_today ? 'Undo habit' : 'Mark habit done'">
+        @if (habit.checked_today) {
+        &#10003;
+        }
+      </button>
+
+      @if (sparkling()) {
+      <div class="sparkle-burst" aria-hidden="true">
+        <span class="sparkle-p p1">&#10022;</span>
+        <span class="sparkle-p p2">&#10023;</span>
+        <span class="sparkle-p p3">&#10084;</span>
+        <span class="sparkle-p p4">&#10022;</span>
+        <span class="sparkle-p p5">&#10023;</span>
+        <span class="sparkle-p p6">&#10022;</span>
+        <span class="sparkle-p p7">&#10084;</span>
+        <span class="sparkle-p p8">&#10023;</span>
+      </div>
       }
-    </button>
+    </div>
 
     <div class="info">
       <h3 class="habit-name">{{ habit.name }}</h3>
@@ -14,7 +36,7 @@
           &#128293; {{ habit.current_streak }} {{ habit.current_streak === 1 ? 'day' : 'days' }} streak
         </span>
         @if (habit.current_streak >= 7) {
-        <span class="milestone-badge">7-day milestone!</span>
+        <span class="milestone-badge">&#10024; 7-day milestone!</span>
         }
       </div>
     </div>

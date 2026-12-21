@@ -1,13 +1,55 @@
-/* You can add global styles to this file, and also import other style files */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
+html,
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100%;
+  background-color: #fff1f6;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(244, 114, 182, 0.22) 0, rgba(244, 114, 182, 0) 34%),
+    radial-gradient(circle at 88% 12%, rgba(216, 180, 254, 0.28) 0, rgba(216, 180, 254, 0) 36%),
+    radial-gradient(circle at 80% 85%, rgba(251, 207, 232, 0.35) 0, rgba(251, 207, 232, 0) 38%),
+    radial-gradient(rgba(236, 72, 153, 0.14) 1px, transparent 1.5px),
+    linear-gradient(135deg, #fff5f8 0%, #fdebf4 50%, #f5edff 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
+  background-attachment: fixed;
+  color: #4a1936;
+  font-family: 'Segoe UI', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+}
+
+/* Match Add Habit form input & button to the pink theme */
+app-add-habit-form input {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: #f9a8d4 !important;
+  border-radius: 14px !important;
+  color: #4a1936 !important;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.06);
+}
+
+app-add-habit-form input::placeholder {
+  color: #c084a4 !important;
+}
+
+app-add-habit-form input:focus {
+  outline: none !important;
+  border-color: #ec4899 !important;
+  box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.2) !important;
+}
+
+app-add-habit-form button {
+  background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%) !important;
+  border: none !important;
+  border-radius: 14px !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(236, 72, 153, 0.28) !important;
+  transition: transform 0.15s ease, box-shadow 0.2s ease !important;
+}
+
+app-add-habit-form button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.36) !important;
+}
+
+app-add-habit-form button:disabled {
+  background: #f9a8d4 !important;
+  box-shadow: none !important;
+  opacity: 0.75;
 }
