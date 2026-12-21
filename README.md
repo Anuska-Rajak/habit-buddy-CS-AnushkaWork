@@ -54,12 +54,3 @@ npx.cmd ng build
 ```
 Then open `http://127.0.0.1:8000/`. To access from a phone on the same Wi-Fi/hotspot, start FastAPI with `uvicorn main:app --reload --host 0.0.0.0 --port 8000` and open `http://<laptop-ipv4>:8000`.
 
-## Screenshots
-- **Laptop Dashboard:** `screenshots/laptop-dashboard.png`
-- **Phone View:** `screenshots/phone-view.png`
-- **Error / Empty States:** `screenshots/laptop-states.png`
-
-## What I Would Improve Next
-- Add automated unit and integration tests for streak edge cases (month boundaries, missed days, and duplicate checks) using `pytest` and Angular testing utilities.
-- Support editing habit names, archiving habits, and browsing previous weeks instead of only the current Monday–Sunday window.
-- Add user authentication and move from local SQLite to PostgreSQL for persistent cloud deployment.
